@@ -1,5 +1,6 @@
 package com.example.backend.controller;
 
+import com.example.backend.dto.request.ChangePasswordRequest;
 import com.example.backend.dto.request.LoginRequest;
 import com.example.backend.dto.response.AuthResponse;
 import com.example.backend.service.AuthService;
@@ -101,5 +102,24 @@ public class AuthController {
     @PostMapping("/logout")
     public ResponseEntity<?> logout() {
         return ResponseEntity.ok("Déconnexion réussie.");
+    }
+
+    /**
+     * POST /auth/change-password — Permet à tout utilisateur connecté (ADMIN, PROF, STUDENT)
+     * de modifier son propre mot de passe.
+     */
+    @PostMapping("/change-password")
+    public ResponseEntity<?> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String email = authentication.getName();
+
+        try {
+            authService.changePassword(email, request);
+            return ResponseEntity.ok("Mot de passe modifié avec succès.");
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (Exception e) {
+            return ResponseEntity.status(404).body("Utilisateur non trouvé.");
+        }
     }
 }

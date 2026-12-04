@@ -9,7 +9,7 @@ import Input from '../components/Input';
 const MIN_LENGTH = 6;
 
 export default function ChangePasswordScreen() {
-  const { changePassword, user } = useAuth();
+  const { changePassword } = useAuth();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -42,9 +42,7 @@ export default function ChangePasswordScreen() {
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
-      setSuccess(
-        'Mot de passe mis à jour pour ce compte administrateur. Le serveur ne révoque pas les jetons déjà émis : cette session reste ouverte.'
-      );
+      setSuccess('Mot de passe mis à jour avec succès.');
     } catch (requestError) {
       setError(getErrorMessage(requestError));
     } finally {
@@ -55,15 +53,12 @@ export default function ChangePasswordScreen() {
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        {user?.profileIncomplete ? (
-          <Text style={styles.error}>Session hors ligne : reconnectez-vous lorsque le serveur est joignable.</Text>
-        ) : null}
         <Input label="Mot de passe actuel" value={currentPassword} onChangeText={setCurrentPassword} secureTextEntry autoCapitalize="none" />
         <Input label="Nouveau mot de passe" value={newPassword} onChangeText={setNewPassword} secureTextEntry autoCapitalize="none" />
         <Input label="Confirmation" value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry autoCapitalize="none" />
         {error ? <Text style={styles.error}>{error}</Text> : null}
         {success ? <Text style={styles.success}>{success}</Text> : null}
-        <Button title="Enregistrer" onPress={onSubmit} loading={submitting} disabled={user?.profileIncomplete} />
+        <Button title="Enregistrer" onPress={onSubmit} loading={submitting} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

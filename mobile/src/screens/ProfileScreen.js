@@ -3,7 +3,6 @@ import { useAuth } from '../context/AuthContext';
 import { roleLabel } from '../utils/format';
 import { colors } from '../theme';
 import Button from '../components/Button';
-import RoleGate from '../components/RoleGate';
 
 export default function ProfileScreen({ navigation }) {
   const { user, logout } = useAuth();
@@ -26,10 +25,8 @@ export default function ProfileScreen({ navigation }) {
         ) : null}
       </View>
 
-      <RoleGate roles={['ADMIN']}>
-        <Button title="Changer le mot de passe" onPress={() => navigation.navigate('ChangePassword')} />
-        <View style={styles.gap} />
-      </RoleGate>
+      <Button title="Changer le mot de passe" onPress={() => navigation.navigate('ChangePassword')} />
+      <View style={styles.gap} />
       <Button title="Se déconnecter" variant="danger" onPress={onLogout} />
     </ScrollView>
   );

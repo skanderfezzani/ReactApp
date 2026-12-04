@@ -1,6 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as authService from '../api/authService';
-import { updateUser } from '../api/adminService';
 import { setAuthFailureHandler } from '../api/api';
 import { clearTokens, getTokens, saveTokens } from '../storage/tokenStorage';
 import { normalizeRole } from '../utils/format';
@@ -115,31 +114,11 @@ export function AuthProvider({ children }) {
   }, []);
 
   /**
-   * Seul un ADMIN peut modifier son mot de passe via PUT /admin/users/{id}.
+   * Modifie le mot de passe de l'utilisateur connecté (ADMIN, PROF, STUDENT).
    */
   const changePassword = useCallback(async ({ currentPassword, newPassword }) => {
-    if (!user?.email) {
-      throw new Error('Session incomplète. Reconnectez-vous avant de continuer.');
-    }
-    const data = await authService.login(user.email, currentPassword);
-    if (!data?.token) {
-      throw new Error('Réponse de connexion invalide : jeton absent.');
-    }
-    await saveTokens({ token: data.token });
-    const next = mapUser(data);
-    setUser(next);
-
-    if (next.role !== 'ADMIN') {
-      throw new Error('Action réservée aux administrateurs.');
-    }
-
-    await updateUser(next.id, {
-      fullName: next.fullName,
-      email: next.email,
-      role: next.role,
-      password: newPassword,
-    });
-  }, [user]);
+    await authService.changePassword({ currentPassword, newPassword });
+  }, []);
 
   const hasRole = useCallback(
     (...roles) => {

@@ -4,12 +4,12 @@ import { api } from './api';
 
 /**
  * Authentification réelle du backend :
- *   POST /auth/login   { email, password } -> { token, id, fullName, email, role }
- *   GET  /auth/me      Bearer              -> même forme, token = null
- *   POST /auth/logout  message texte, toujours considéré réussi côté client
+ *   POST /auth/login           { email, password } -> { token, id, fullName, email, role }
+ *   GET  /auth/me              Bearer              -> même forme, token = null
+ *   POST /auth/logout          message texte, toujours considéré réussi côté client
+ *   POST /auth/change-password { currentPassword, newPassword }
  *
  * Pas de /auth/refresh.
- * Pas de /auth/change-password.
  */
 
 const plain = axios.create({
@@ -35,4 +35,12 @@ export async function logout() {
   } catch {
     // Ignoré volontairement.
   }
+}
+
+export async function changePassword({ currentPassword, newPassword }) {
+  const { data } = await api.post('/auth/change-password', {
+    currentPassword,
+    newPassword,
+  });
+  return data;
 }

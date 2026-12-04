@@ -63,9 +63,7 @@ export default function RootNavigator() {
               title: route.params?.userId ? 'Modifier le compte' : 'Nouveau compte',
             })}
           />
-          {hasRole('ADMIN') ? (
-            <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} options={{ title: 'Mot de passe' }} />
-          ) : null}
+          <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} options={{ title: 'Mot de passe' }} />
         </Stack.Navigator>
       ) : (
         <Stack.Navigator screenOptions={{ headerShown: false }}>
