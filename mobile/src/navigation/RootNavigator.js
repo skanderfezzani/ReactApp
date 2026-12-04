@@ -34,7 +34,7 @@ const stackScreenOptions = {
 };
 
 export default function RootNavigator() {
-  const { loading, isAuthenticated } = useAuth();
+  const { loading, isAuthenticated, hasRole } = useAuth();
 
   if (loading) {
     return (
@@ -52,7 +52,9 @@ export default function RootNavigator() {
         <Stack.Navigator screenOptions={stackScreenOptions}>
           <Stack.Screen name="Tabs" component={MainTabs} options={{ headerShown: false }} />
           <Stack.Screen name="PostDetail" component={PostDetailScreen} options={{ title: 'Publication' }} />
-          <Stack.Screen name="CreatePost" component={CreatePostScreen} options={{ title: 'Nouvelle publication' }} />
+          {hasRole('PROF', 'ADMIN') ? (
+            <Stack.Screen name="CreatePost" component={CreatePostScreen} options={{ title: 'Nouvelle publication' }} />
+          ) : null}
           <Stack.Screen name="CreateDocument" component={CreateDocumentScreen} options={{ title: 'Déposer un document' }} />
           <Stack.Screen
             name="UserForm"
@@ -61,7 +63,9 @@ export default function RootNavigator() {
               title: route.params?.userId ? 'Modifier le compte' : 'Nouveau compte',
             })}
           />
-          <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} options={{ title: 'Mot de passe' }} />
+          {hasRole('ADMIN') ? (
+            <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} options={{ title: 'Mot de passe' }} />
+          ) : null}
         </Stack.Navigator>
       ) : (
         <Stack.Navigator screenOptions={{ headerShown: false }}>

@@ -12,18 +12,17 @@ import ErrorMessage from '../components/ErrorMessage';
 import Loader from '../components/Loader';
 
 export default function HomeScreen({ navigation }) {
-  const { user, refreshProfile } = useAuth();
+  const { user } = useAuth();
   const [counts, setCounts] = useState({ posts: 0, documents: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [profileError, setProfileError] = useState('');
 
   const load = useCallback(async (signal) => {
     setError('');
     try {
       const [posts, documents] = await Promise.all([
         getPosts(signal),
-        getDocuments(undefined, signal),
+        getDocuments(signal),
       ]);
       if (signal.aborted) return;
       setCounts({ posts: posts.length, documents: documents.length });
@@ -44,15 +43,6 @@ export default function HomeScreen({ navigation }) {
     }, [load])
   );
 
-  async function onRefreshProfile() {
-    setProfileError('');
-    try {
-      await refreshProfile();
-    } catch (requestError) {
-      setProfileError(getErrorMessage(requestError));
-    }
-  }
-
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <Text style={styles.hello}>Bonjour{user?.fullName ? `, ${user.fullName}` : ''}</Text>
@@ -62,8 +52,6 @@ export default function HomeScreen({ navigation }) {
           <Text style={styles.noteText}>
             Le serveur n’a pas répondu au démarrage. La session locale est conservée.
           </Text>
-          <Button title="Actualiser le profil" variant="secondary" onPress={onRefreshProfile} />
-          {profileError ? <Text style={styles.profileError}>{profileError}</Text> : null}
         </View>
       ) : null}
 
@@ -88,8 +76,8 @@ export default function HomeScreen({ navigation }) {
       ) : null}
 
       <Text style={styles.section}>Accès selon votre rôle</Text>
-      <Text style={styles.body}>Tout le monde peut lire le fil, publier, commenter et consulter les documents.</Text>
-      <Text style={styles.body}>Les professeurs et les administrateurs déposent les documents de cours.</Text>
+      <Text style={styles.body}>Tout le monde peut lire le fil, commenter et consulter les documents.</Text>
+      <Text style={styles.body}>Les professeurs et les administrateurs publient et déposent les documents de cours.</Text>
       <Text style={styles.body}>L’administrateur gère les comptes étudiants et professeurs.</Text>
 
       <Button title="Ouvrir le fil" onPress={() => navigation.navigate('Fil')} />
@@ -104,8 +92,7 @@ const styles = StyleSheet.create({
   hello: { fontSize: 26, fontWeight: '700', color: colors.text },
   role: { color: colors.accent, fontWeight: '700', marginTop: 4, marginBottom: 16 },
   note: { backgroundColor: colors.warnBg, borderRadius: 12, padding: 12, marginBottom: 16 },
-  noteText: { color: colors.text, marginBottom: 10, lineHeight: 20 },
-  profileError: { color: colors.danger, marginTop: 8 },
+  noteText: { color: colors.text, lineHeight: 20 },
   row: { flexDirection: 'row', gap: 12, marginBottom: 16 },
   stat: {
     flex: 1,

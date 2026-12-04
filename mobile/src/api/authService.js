@@ -36,12 +36,3 @@ export async function logout() {
     // Ignoré volontairement.
   }
 }
-
-/** Test de joignabilité : un 401 prouve que le serveur répond (route protégée). */
-export async function probeServer() {
-  const response = await plain.get('/posts', {
-    timeout: 8000,
-    validateStatus: () => true,
-  });
-  return response.status;
-}

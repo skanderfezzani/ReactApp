@@ -11,7 +11,7 @@ import ErrorMessage from '../components/ErrorMessage';
 import Loader from '../components/Loader';
 
 export default function PostsScreen({ navigation }) {
-  const { user } = useAuth();
+  const { user, hasRole } = useAuth();
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -87,9 +87,11 @@ export default function PostsScreen({ navigation }) {
 
   return (
     <View style={styles.screen}>
-      <View style={styles.toolbar}>
-        <Button title="Publier" onPress={() => navigation.navigate('CreatePost')} />
-      </View>
+      {hasRole('PROF', 'ADMIN') ? (
+        <View style={styles.toolbar}>
+          <Button title="Publier" onPress={() => navigation.navigate('CreatePost')} />
+        </View>
+      ) : null}
       {loading ? <Loader /> : null}
       <ErrorMessage message={!loading ? error : ''} onRetry={() => load()} />
       {!loading && !error ? (

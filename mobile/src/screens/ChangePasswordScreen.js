@@ -55,12 +55,8 @@ export default function ChangePasswordScreen() {
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Text style={styles.notice}>
-          Le backend n’a pas de route /auth/change-password. Le mot de passe actuel est vérifié avec POST /auth/login.
-          L’enregistrement n’est possible que pour un administrateur, via PUT /admin/users/{'{id}'}.
-        </Text>
         {user?.profileIncomplete ? (
-          <Text style={styles.error}>Actualisez d’abord le profil : l’identifiant du compte est inconnu hors ligne.</Text>
+          <Text style={styles.error}>Session hors ligne : reconnectez-vous lorsque le serveur est joignable.</Text>
         ) : null}
         <Input label="Mot de passe actuel" value={currentPassword} onChangeText={setCurrentPassword} secureTextEntry autoCapitalize="none" />
         <Input label="Nouveau mot de passe" value={newPassword} onChangeText={setNewPassword} secureTextEntry autoCapitalize="none" />
@@ -76,14 +72,6 @@ export default function ChangePasswordScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.bg },
   content: { padding: 16, paddingBottom: 32 },
-  notice: {
-    backgroundColor: colors.warnBg,
-    color: colors.text,
-    padding: 12,
-    borderRadius: 12,
-    lineHeight: 20,
-    marginBottom: 16,
-  },
   error: { color: colors.danger, marginBottom: 12, lineHeight: 20 },
   success: {
     color: colors.ok,

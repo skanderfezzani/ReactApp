@@ -1,6 +1,4 @@
-import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { colors } from '../theme';
 
 export default function Input({
@@ -14,9 +12,6 @@ export default function Input({
   multiline = false,
   placeholder,
 }) {
-  const [hidden, setHidden] = useState(true);
-  const showEye = secureTextEntry && !multiline;
-
   return (
     <View style={styles.wrap}>
       {label ? <Text style={styles.label}>{label}</Text> : null}
@@ -24,7 +19,7 @@ export default function Input({
         <TextInput
           value={value}
           onChangeText={onChangeText}
-          secureTextEntry={secureTextEntry && hidden}
+          secureTextEntry={secureTextEntry}
           keyboardType={keyboardType}
           autoCapitalize={autoCapitalize}
           autoCorrect={false}
@@ -33,21 +28,6 @@ export default function Input({
           placeholderTextColor={colors.muted}
           style={[styles.input, multiline && styles.multiline]}
         />
-        {showEye ? (
-          <Pressable
-            onPress={() => setHidden((prev) => !prev)}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={hidden ? 'Afficher le mot de passe' : 'Masquer le mot de passe'}
-            style={styles.eyeButton}
-          >
-            <Ionicons
-              name={hidden ? 'eye-outline' : 'eye-off-outline'}
-              size={22}
-              color={colors.muted}
-            />
-          </Pressable>
-        ) : null}
       </View>
       {error ? <Text style={styles.error}>{error}</Text> : null}
     </View>
@@ -71,12 +51,6 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     fontSize: 16,
     color: colors.text,
-  },
-  eyeButton: {
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   multiline: { minHeight: 110, textAlignVertical: 'top' },
   inputError: { borderColor: colors.danger },

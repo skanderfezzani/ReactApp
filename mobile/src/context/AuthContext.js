@@ -114,23 +114,12 @@ export function AuthProvider({ children }) {
     setError(null);
   }, []);
 
-  const refreshProfile = useCallback(async () => {
-    const me = await authService.fetchMe();
-    const next = mapUser(me);
-    setUser(next);
-    setError(null);
-    return next;
-  }, []);
-
   /**
-   * Pas de route dédiée. On vérifie le mot de passe actuel avec POST /auth/login.
-   * Seul un ADMIN peut ensuite l'enregistrer via PUT /admin/users/{id}
-   * (le champ password est optionnel côté backend, l'ancien mot de passe n'y est pas contrôlé).
-   * Les jetons déjà émis ne sont pas révoqués.
+   * Seul un ADMIN peut modifier son mot de passe via PUT /admin/users/{id}.
    */
   const changePassword = useCallback(async ({ currentPassword, newPassword }) => {
     if (!user?.email) {
-      throw new Error('Session incomplète. Actualisez le profil avant de continuer.');
+      throw new Error('Session incomplète. Reconnectez-vous avant de continuer.');
     }
     const data = await authService.login(user.email, currentPassword);
     if (!data?.token) {
@@ -141,11 +130,7 @@ export function AuthProvider({ children }) {
     setUser(next);
 
     if (next.role !== 'ADMIN') {
-      const unsupported = new Error(
-        'Mot de passe actuel accepté, mais le serveur ne permet pas à un étudiant ou un professeur de le changer. Il n’existe pas de route /auth/change-password. Seul un administrateur peut définir un mot de passe avec PUT /admin/users/{id}.'
-      );
-      unsupported.code = 'PASSWORD_CHANGE_UNSUPPORTED';
-      throw unsupported;
+      throw new Error('Action réservée aux administrateurs.');
     }
 
     await updateUser(next.id, {
@@ -173,11 +158,10 @@ export function AuthProvider({ children }) {
       login,
       logout,
       changePassword,
-      refreshProfile,
       isAuthenticated: Boolean(user),
       hasRole,
     }),
-    [user, loading, error, login, logout, changePassword, refreshProfile, hasRole]
+    [user, loading, error, login, logout, changePassword, hasRole]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

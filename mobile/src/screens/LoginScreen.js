@@ -8,8 +8,6 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { API_URL } from '../config';
-import { probeServer } from '../api/authService';
 import { useAuth } from '../context/AuthContext';
 import { getErrorMessage } from '../utils/errors';
 import { colors } from '../theme';
@@ -31,8 +29,6 @@ export default function LoginScreen() {
   const [fieldError, setFieldError] = useState('');
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [probe, setProbe] = useState('');
-  const [probing, setProbing] = useState(false);
 
   async function onSubmit() {
     const message = validate(email, password);
@@ -46,28 +42,6 @@ export default function LoginScreen() {
       setFormError(getErrorMessage(error));
     } finally {
       setSubmitting(false);
-    }
-  }
-
-  async function onProbe() {
-    setProbing(true);
-    setProbe('');
-    if (!API_URL) {
-      setProbe('EXPO_PUBLIC_API_URL est vide. Renseignez mobile/.env puis relancez Expo.');
-      setProbing(false);
-      return;
-    }
-    try {
-      const status = await probeServer();
-      if (status === 401 || status === 403 || status === 200) {
-        setProbe(`Serveur joignable (HTTP ${status}).`);
-      } else {
-        setProbe(`Le serveur a répondu HTTP ${status}.`);
-      }
-    } catch (error) {
-      setProbe(getErrorMessage(error));
-    } finally {
-      setProbing(false);
     }
   }
 
@@ -103,13 +77,6 @@ export default function LoginScreen() {
             {formError ? <Text style={styles.error}>{formError}</Text> : null}
             <Button title="Se connecter" onPress={onSubmit} loading={submitting} />
           </View>
-
-          <View style={styles.debug}>
-            <Text style={styles.debugLabel}>URL API utilisée</Text>
-            <Text style={styles.debugUrl}>{API_URL || '(non définie)'}</Text>
-            <Button title="Tester la connexion" variant="secondary" onPress={onProbe} loading={probing} />
-            {probe ? <Text style={styles.probe}>{probe}</Text> : null}
-          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -131,8 +98,4 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
   },
   error: { color: colors.danger, marginBottom: 12, lineHeight: 20 },
-  debug: { marginTop: 22 },
-  debugLabel: { color: colors.muted, fontSize: 12, fontWeight: '700', textTransform: 'uppercase' },
-  debugUrl: { color: colors.text, marginVertical: 8, fontSize: 14 },
-  probe: { marginTop: 10, color: colors.text, lineHeight: 20 },
 });

@@ -6,9 +6,8 @@ function sanitizeDocument(doc) {
   return { ...doc, uploadedBy: publicUser(doc.uploadedBy) };
 }
 
-export async function getDocuments(moduleName, signal) {
-  const params = moduleName ? { module: moduleName } : undefined;
-  const { data } = await api.get('/documents', { params, signal });
+export async function getDocuments(signal) {
+  const { data } = await api.get('/documents', { signal });
   return Array.isArray(data) ? data.map(sanitizeDocument) : [];
 }
 

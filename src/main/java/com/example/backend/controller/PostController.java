@@ -8,6 +8,7 @@ import com.example.backend.service.PostService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -34,8 +35,10 @@ public class PostController {
 
     /**
      * POST /posts — Crée une nouvelle publication.
+     * Réservé aux PROFESSEURS et ADMINISTRATEURS.
      */
     @PostMapping
+    @PreAuthorize("hasAnyRole('PROF', 'ADMIN')")
     public ResponseEntity<?> createPost(@Valid @RequestBody PostRequest request, Authentication authentication) {
         try {
             String userEmail = authentication.getName();

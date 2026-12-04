@@ -8,25 +8,22 @@ import { formatDate } from '../utils/format';
 import { colors } from '../theme';
 import Button from '../components/Button';
 import ErrorMessage from '../components/ErrorMessage';
-import Input from '../components/Input';
 import Loader from '../components/Loader';
 import RoleGate from '../components/RoleGate';
 
 export default function DocumentsScreen({ navigation }) {
   const { hasRole } = useAuth();
-  const [moduleName, setModuleName] = useState('');
-  const [appliedModule, setAppliedModule] = useState('');
   const [documents, setDocuments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
 
-  const load = useCallback(async (signal, moduleFilter, mode) => {
+  const load = useCallback(async (signal, mode) => {
     if (mode === 'refresh') setRefreshing(true);
     else setLoading(true);
     setError('');
     try {
-      const data = await getDocuments(moduleFilter || undefined, signal);
+      const data = await getDocuments(signal);
       if (signal?.aborted) return;
       setDocuments(data);
     } catch (requestError) {
@@ -43,9 +40,9 @@ export default function DocumentsScreen({ navigation }) {
   useFocusEffect(
     useCallback(() => {
       const controller = new AbortController();
-      load(controller.signal, appliedModule);
+      load(controller.signal);
       return () => controller.abort();
-    }, [load, appliedModule])
+    }, [load])
   );
 
   function renderItem({ item }) {
@@ -77,14 +74,6 @@ export default function DocumentsScreen({ navigation }) {
   return (
     <View style={styles.screen}>
       <View style={styles.toolbar}>
-        <Input
-          label="Filtrer par module"
-          value={moduleName}
-          onChangeText={setModuleName}
-          placeholder="Ex. Services Web"
-          autoCapitalize="sentences"
-        />
-        <Button title="Appliquer le filtre" variant="secondary" onPress={() => setAppliedModule(moduleName.trim())} />
         {hasRole('PROF', 'ADMIN') ? (
           <View style={styles.gap}>
             <RoleGate roles={['PROF', 'ADMIN']}>
@@ -96,7 +85,7 @@ export default function DocumentsScreen({ navigation }) {
         )}
       </View>
       {loading ? <Loader /> : null}
-      <ErrorMessage message={!loading ? error : ''} onRetry={() => load(undefined, appliedModule)} />
+      <ErrorMessage message={!loading ? error : ''} onRetry={() => load(undefined)} />
       {!loading && !error ? (
         <FlatList
           data={documents}
@@ -104,8 +93,8 @@ export default function DocumentsScreen({ navigation }) {
           renderItem={renderItem}
           contentContainerStyle={documents.length === 0 ? styles.emptyWrap : styles.list}
           refreshing={refreshing}
-          onRefresh={() => load(undefined, appliedModule, 'refresh')}
-          ListEmptyComponent={<Text style={styles.empty}>Aucun document{appliedModule ? ' pour ce module' : ''}.</Text>}
+          onRefresh={() => load(undefined, 'refresh')}
+          ListEmptyComponent={<Text style={styles.empty}>Aucun document.</Text>}
         />
       ) : null}
     </View>
